@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Food - MessMap{% endblock %}
+
+{% block extra_css %}
+<style>
+    .search-container {
+        padding: 1.5rem 0;
+    }
+    
+    .search-header {
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .search-header h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.3rem;
+    }
+    
+    .search-header p {
+        color: var(--text-gray);
+        font-size: 0.85rem;
+    }
+    
+    .search-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+    
+    .search-form .form-control, .search-form .form-select {
+        border: 2px solid #E0E0E0;
+        border-radius: 10px;
+        padding: 0.6rem 0.8rem;
+        font-size: 0.85rem;
+    }
+    
+    .search-form .form-control:focus, .search-form .form-select:focus {
+        border-color: var(--primary-orange);
+        box-shadow: 0 0 0 0.15rem rgba(255, 107, 53, 0.12);
+    }
+    
+    .btn-search {
+        background: var(--gradient-primary);
+        border: none;
+        padding: 0.6rem 1.5rem;
+        font-weight: 600;
+        border-radius: 10px;
+        color: white;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-search:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 3px 12px rgba(255, 107, 53, 0.25);
+        color: white;
+    }
+    
+    .quick-filters {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        margin-top: 1rem;
+        justify-content: center;
+    }
+    
+    .quick-filter-btn {
+        background: #F5F5F5;
+        border: 2px solid #E0E0E0;
+        padding: 0.4rem 1rem;
+        border-radius: 15px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .quick-filter-btn:hover {
+        background: var(--light-peach);
+        border-color: var(--primary-orange);
+        color: var(--primary-orange);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="search-container">
+    <div class="container">
+        <div class="search-header fade-in-up">
+            <h1><i class="fas fa-search"></i> Search for Food</h1>
+            <p>Find your favorite dishes nearby</p>
+        </div>
+        
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="search-card fade-in-up">
+                    <form method="GET" action="{% url 'search_food' %}" class="search-form">
+                        <div class="row">
+                            <div class="col-md-8 mb-2">
+                                <input type="text" name="q" class="form-control" 
+                                       placeholder="Search dishes (e.g., Biryani, Dosa)" 
+                                       value="{{ query }}" autofocus>
+                            </div>
+                            
+                            <div class="col-md-4 mb-2">
+                                <select name="diet" class="form-select">
+                                    <option value="">All Types</option>
+                                    <option value="veg">Vegetarian</option>
+                                    <option value="non_veg">Non-Veg</option>
+                                    <option value="vegan">Vegan</option>
+                                    <option value="jain">Jain</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-search w-100">
+                                    <i class="fas fa-search"></i> Search
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <div class="quick-filters">
+                        <span style="color: var(--text-gray); font-weight: 600; font-size: 0.75rem;">Quick:</span>
+                        <button class="quick-filter-btn" onclick="searchQuick('Biryani')">🍛 Biryani</button>
+                        <button class="quick-filter-btn" onclick="searchQuick('Dosa')">🥞 Dosa</button>
+                        <button class="quick-filter-btn" onclick="searchQuick('Thali')">🍱 Thali</button>
+                        <button class="quick-filter-btn" onclick="searchQuick('Paratha')">🫓 Paratha</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function searchQuick(query) {
+        document.querySelector('input[name="q"]').value = query;
+        document.querySelector('.search-form').submit();
+    }
+</script>
+{% endblock %}

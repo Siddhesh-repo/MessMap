@@ -1,0 +1,421 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ mess.name }} - MessMap{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-container {
+        padding: 1rem 0;
+    }
+    
+    /* Mess Header Card */
+    .mess-header-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        margin-bottom: 1rem;
+    }
+    
+    .mess-header-image {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #FF6B35 0%, #FFB84D 100%);
+    }
+    
+    .mess-header-content {
+        padding: 1rem;
+    }
+    
+    .mess-header-content h1 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.3rem;
+    }
+    
+    .mess-location {
+        color: var(--text-gray);
+        font-size: 0.8rem;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    
+    .mess-description {
+        color: var(--text-dark);
+        font-size: 0.8rem;
+        line-height: 1.5;
+        margin-bottom: 0.8rem;
+    }
+    
+    .mess-info-badges {
+        display: flex;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+    }
+    
+    .info-badge {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.4rem 0.8rem;
+        background: var(--bg-light);
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .info-badge.open {
+        background: #E8F5E9;
+        color: #4CAF50;
+    }
+    
+    .info-badge.closed {
+        background: #FFEBEE;
+        color: #F44336;
+    }
+    
+    .info-badge i {
+        font-size: 0.85rem;
+    }
+    
+    /* Today's Menu Section */
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.8rem;
+    }
+    
+    .section-header h2 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0;
+    }
+    
+    .menu-section-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    
+    .meal-type-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.8rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 2px solid #F0F0F0;
+    }
+    
+    .meal-type-badge {
+        background: linear-gradient(135deg, #4CAF50 0%, #81C784 100%);
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+    
+    .serving-status {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.75rem;
+        color: var(--text-gray);
+    }
+    
+    .serving-status.active {
+        color: #4CAF50;
+        font-weight: 600;
+    }
+    
+    .serving-status.active::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        background: #4CAF50;
+        border-radius: 50%;
+        animation: pulse 1.5s infinite;
+    }
+    
+    .special-note {
+        background: linear-gradient(135deg, rgba(255, 184, 77, 0.1) 0%, rgba(255, 184, 77, 0.2) 100%);
+        border-left: 3px solid #FFB84D;
+        padding: 0.6rem 0.8rem;
+        border-radius: 8px;
+        margin-bottom: 0.8rem;
+        font-size: 0.75rem;
+        color: var(--text-dark);
+    }
+    
+    .menu-items-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 0.8rem;
+    }
+    
+    .menu-item {
+        display: flex;
+        gap: 0.8rem;
+        padding: 0.8rem;
+        background: var(--bg-light);
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+    
+    .menu-item:hover {
+        background: var(--light-peach);
+        transform: translateY(-2px);
+    }
+    
+    .menu-item-image {
+        width: 60px;
+        height: 60px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: var(--gradient-primary);
+        flex-shrink: 0;
+    }
+    
+    .menu-item-info h4 {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.3rem;
+    }
+    
+    .menu-item-badges {
+        display: flex;
+        gap: 0.3rem;
+        margin-bottom: 0.3rem;
+    }
+    
+    .diet-badge {
+        padding: 0.2rem 0.5rem;
+        border-radius: 10px;
+        font-size: 0.65rem;
+        font-weight: 600;
+    }
+    
+    .menu-item-price {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--primary-orange);
+    }
+    
+    /* Reviews Section */
+    .reviews-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    
+    .review-item {
+        padding: 0.8rem;
+        background: var(--bg-light);
+        border-radius: 10px;
+        margin-bottom: 0.8rem;
+    }
+    
+    .review-header {
+        display: flex;
+        justify-content: between;
+        align-items: center;
+        margin-bottom: 0.4rem;
+    }
+    
+    .review-author {
+        font-weight: 700;
+        font-size: 0.8rem;
+        color: var(--text-dark);
+    }
+    
+    .review-stars {
+        color: #FFB84D;
+        font-size: 0.75rem;
+    }
+    
+    .review-comment {
+        font-size: 0.75rem;
+        color: var(--text-gray);
+        margin-bottom: 0.3rem;
+        line-height: 1.4;
+    }
+    
+    .review-date {
+        font-size: 0.7rem;
+        color: var(--text-gray);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 1.5rem;
+        background: var(--bg-light);
+        border-radius: 10px;
+    }
+    
+    .empty-state i {
+        font-size: 2.5rem;
+        color: #E0E0E0;
+        margin-bottom: 0.6rem;
+    }
+    
+    .empty-state p {
+        color: var(--text-gray);
+        font-size: 0.8rem;
+        margin: 0;
+    }
+    
+    .btn-back {
+        padding: 0.4rem 1rem;
+        font-size: 0.75rem;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="container">
+        <!-- Back Button -->
+        <a href="{% url 'consumer_dashboard' %}" class="btn btn-outline-primary btn-sm btn-back">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Mess Header -->
+                <div class="mess-header-card fade-in-up">
+                    {% if mess.image %}
+                    <img src="{{ mess.image.url }}" class="mess-header-image" alt="{{ mess.name }}">
+                    {% else %}
+                    <div class="mess-header-image d-flex align-items-center justify-content-center">
+                        <i class="fas fa-utensils fa-4x text-white"></i>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mess-header-content">
+                        <h1>{{ mess.name }}</h1>
+                        <p class="mess-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            {{ mess.location }}
+                            {% if distance %} • {{ distance }} km away{% endif %}
+                        </p>
+                        <p class="mess-description">{{ mess.description }}</p>
+                        
+                        <div class="mess-info-badges">
+                            <span class="info-badge {% if mess.is_open_now %}open{% else %}closed{% endif %}">
+                                <i class="fas fa-{% if mess.is_open_now %}check-circle{% else %}times-circle{% endif %}"></i>
+                                {% if mess.is_open_now %}Open Now{% else %}Closed{% endif %}
+                            </span>
+                            <span class="info-badge">
+                                <i class="fas fa-clock"></i>
+                                {{ mess.opening_time|time:"g:i A" }} - {{ mess.closing_time|time:"g:i A" }}
+                            </span>
+                            <span class="info-badge">
+                                <i class="fas fa-phone"></i>
+                                {{ mess.contact_number }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Today's Menu -->
+                <div class="section-header fade-in-up">
+                    <h2>📋 Today's Menu</h2>
+                </div>
+                
+                {% if today_menus %}
+                    {% for menu in today_menus %}
+                    <div class="menu-section-card fade-in-up">
+                        <div class="meal-type-header">
+                            <span class="meal-type-badge">{{ menu.get_meal_type_display }}</span>
+                            <span class="serving-status {% if menu.is_currently_serving %}active{% endif %}">
+                                {% if menu.is_currently_serving %}Serving Now{% else %}{{ menu.serving_start_time|time:"g:i A" }} - {{ menu.serving_end_time|time:"g:i A" }}{% endif %}
+                            </span>
+                        </div>
+                        
+                        {% if menu.special_note %}
+                        <div class="special-note">
+                            <strong><i class="fas fa-info-circle"></i> Note:</strong> {{ menu.special_note }}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="menu-items-grid">
+                            {% for item in menu.items.all %}
+                            <div class="menu-item">
+                                {% if item.image %}
+                                <img src="{{ item.image.url }}" alt="{{ item.name }}" class="menu-item-image">
+                                {% else %}
+                                <div class="menu-item-image d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-utensils text-white"></i>
+                                </div>
+                                {% endif %}
+                                
+                                <div class="menu-item-info">
+                                    <h4>{{ item.name }}</h4>
+                                    <div class="menu-item-badges">
+                                        <span class="diet-badge badge-{{ item.diet_type }}">{{ item.get_diet_type_display }}</span>
+                                    </div>
+                                    <div class="menu-item-price">₹{{ item.price }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state fade-in-up">
+                        <i class="fas fa-calendar-times"></i>
+                        <p>No menu available for today</p>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Reviews -->
+                <div class="section-header fade-in-up">
+                    <h2>⭐ Reviews</h2>
+                </div>
+                
+                <div class="reviews-card fade-in-up">
+                    {% if reviews %}
+                        {% for review in reviews %}
+                        <div class="review-item">
+                            <div class="review-header">
+                                <span class="review-author">{{ review.user.username }}</span>
+                                <span class="review-stars">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= review.rating %}
+                                            <i class="fas fa-star"></i>
+                                        {% else %}
+                                            <i class="far fa-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </span>
+                            </div>
+                            <p class="review-comment">{{ review.comment }}</p>
+                            <span class="review-date">{{ review.created_at|date:"M d, Y" }}</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-comment-slash"></i>
+                            <p>No reviews yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

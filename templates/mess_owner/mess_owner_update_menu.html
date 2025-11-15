@@ -1,0 +1,367 @@
+{% extends 'base.html' %}
+
+{% block title %}Update Menu - MessMap{% endblock %}
+
+{% block extra_css %}
+<style>
+    .update-menu-container {
+        padding: 1rem 0;
+    }
+    
+    .page-header {
+        background: linear-gradient(135deg, #FFB84D 0%, #FFA347 100%);
+        color: white;
+        padding: 1rem 1.2rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        box-shadow: 0 3px 15px rgba(255, 184, 77, 0.25);
+    }
+    
+    .page-header h1 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin: 0 0 0.2rem 0;
+    }
+    
+    .page-header p {
+        margin: 0;
+        opacity: 0.95;
+        font-size: 0.75rem;
+    }
+    
+    .form-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1rem;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    
+    .form-section {
+        margin-bottom: 1rem;
+    }
+    
+    .form-section-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.6rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid #F0F0F0;
+    }
+    
+    .form-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 0.3rem;
+    }
+    
+    .form-control, .form-select {
+        padding: 0.5rem 0.8rem;
+        font-size: 0.8rem;
+        border-radius: 8px;
+        border: 2px solid #E0E0E0;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary-orange);
+        box-shadow: 0 0 0 0.15rem rgba(255, 107, 53, 0.12);
+    }
+    
+    /* Item Selection Grid */
+    .items-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 0.8rem;
+        max-height: 400px;
+        overflow-y: auto;
+        padding: 0.5rem;
+        background: var(--bg-light);
+        border-radius: 10px;
+    }
+    
+    .item-checkbox-card {
+        position: relative;
+        background: white;
+        border: 2px solid #E0E0E0;
+        border-radius: 10px;
+        padding: 0.8rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .item-checkbox-card:hover {
+        border-color: var(--primary-orange);
+        transform: translateY(-2px);
+    }
+    
+    .item-checkbox-card input[type="checkbox"] {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+    
+    .item-checkbox-card input[type="checkbox"]:checked ~ .item-content {
+        opacity: 1;
+    }
+    
+    .item-checkbox-card input[type="checkbox"]:checked {
+        accent-color: var(--primary-orange);
+    }
+    
+    .item-checkbox-card.selected {
+        border-color: var(--primary-orange);
+        background: linear-gradient(135deg, rgba(255, 107, 53, 0.05) 0%, rgba(255, 184, 77, 0.05) 100%);
+    }
+    
+    .item-content {
+        opacity: 0.7;
+        transition: opacity 0.3s ease;
+    }
+    
+    .item-content h5 {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.3rem;
+        padding-right: 1.5rem;
+    }
+    
+    .item-content .badges {
+        display: flex;
+        gap: 0.3rem;
+        margin-bottom: 0.3rem;
+    }
+    
+    .item-badge {
+        padding: 0.2rem 0.5rem;
+        border-radius: 10px;
+        font-size: 0.65rem;
+        font-weight: 600;
+    }
+    
+    .item-content .price {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--primary-orange);
+    }
+    
+    /* Time Input Group */
+    .time-input-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.8rem;
+    }
+    
+    /* Switch Toggle */
+    .form-check {
+        padding-left: 2.5rem;
+    }
+    
+    .form-check-input {
+        width: 3rem;
+        height: 1.5rem;
+        margin-left: -2.5rem;
+        cursor: pointer;
+    }
+    
+    .form-check-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+    
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 0.8rem;
+        padding-top: 1rem;
+        border-top: 2px solid #F0F0F0;
+    }
+    
+    .btn-submit {
+        background: linear-gradient(135deg, #4CAF50 0%, #81C784 100%);
+        color: white;
+        border: none;
+        padding: 0.6rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        color: white;
+    }
+    
+    .btn-cancel {
+        background: #E0E0E0;
+        color: var(--text-dark);
+        border: none;
+        padding: 0.6rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-cancel:hover {
+        background: #D0D0D0;
+    }
+    
+    .btn-back {
+        padding: 0.4rem 1rem;
+        font-size: 0.75rem;
+        margin-bottom: 1rem;
+    }
+    
+    /* Selected Items Counter */
+    .selected-counter {
+        background: var(--primary-orange);
+        color: white;
+        padding: 0.4rem 1rem;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-block;
+        margin-bottom: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="update-menu-container">
+    <div class="container">
+        <!-- Back Button -->
+        <a href="{% url 'mess_dashboard' %}" class="btn btn-outline-primary btn-sm btn-back">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+        
+        <!-- Page Header -->
+        <div class="page-header fade-in-up">
+            <h1><i class="fas fa-edit"></i> Update Today's Menu</h1>
+            <p>Select items and set serving times</p>
+        </div>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="form-card fade-in-up">
+                    <form method="POST" id="menuForm">
+                        {% csrf_token %}
+                        
+                        <!-- Meal Type Selection -->
+                        <div class="form-section">
+                            <h3 class="form-section-title">Meal Information</h3>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Meal Type *</label>
+                                <select name="meal_type" class="form-select" required>
+                                    {% for value, label in meal_types %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="time-input-group mb-3">
+                                <div>
+                                    <label class="form-label">Start Time *</label>
+                                    <input type="time" name="serving_start" class="form-control" required value="07:00">
+                                </div>
+                                <div>
+                                    <label class="form-label">End Time *</label>
+                                    <input type="time" name="serving_end" class="form-control" required value="10:00">
+                                </div>
+                            </div>
+                            
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="is_serving" id="isServing">
+                                <label class="form-check-label" for="isServing">
+                                    Currently Serving
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Item Selection -->
+                        <div class="form-section">
+                            <h3 class="form-section-title">Select Menu Items</h3>
+                            <span class="selected-counter" id="selectedCounter">0 items selected</span>
+                            
+                            <div class="items-grid">
+                                {% for item in menu_items %}
+                                <label class="item-checkbox-card" data-item-id="{{ item.id }}">
+                                    <input type="checkbox" name="items" value="{{ item.id }}">
+                                    <div class="item-content">
+                                        <h5>{{ item.name }}</h5>
+                                        <div class="badges">
+                                            <span class="item-badge badge-{{ item.diet_type }}">{{ item.get_diet_type_display }}</span>
+                                            <span class="item-badge" style="background: #E3F2FD; color: #1976D2;">{{ item.get_meal_type_display }}</span>
+                                        </div>
+                                        <div class="price">₹{{ item.price }}</div>
+                                    </div>
+                                </label>
+                                {% empty %}
+                                <div class="col-12 text-center" style="padding: 2rem;">
+                                    <p style="color: var(--text-gray); font-size: 0.85rem;">No menu items available. Add items from admin panel first.</p>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="action-buttons">
+                            <button type="submit" class="btn btn-submit flex-grow-1">
+                                <i class="fas fa-check"></i> Update Menu
+                            </button>
+                            <a href="{% url 'mess_dashboard' %}" class="btn btn-cancel">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Item selection counter and visual feedback
+    const checkboxes = document.querySelectorAll('input[name="items"]');
+    const counter = document.getElementById('selectedCounter');
+    
+    function updateCounter() {
+        const selected = document.querySelectorAll('input[name="items"]:checked').length;
+        counter.textContent = `${selected} item${selected !== 1 ? 's' : ''} selected`;
+    }
+    
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const card = this.closest('.item-checkbox-card');
+            if (this.checked) {
+                card.classList.add('selected');
+            } else {
+                card.classList.remove('selected');
+            }
+            updateCounter();
+        });
+    });
+    
+    // Initialize counter
+    updateCounter();
+    
+    // Form validation
+    document.getElementById('menuForm').addEventListener('submit', function(e) {
+        const selected = document.querySelectorAll('input[name="items"]:checked').length;
+        if (selected === 0) {
+            e.preventDefault();
+            alert('Please select at least one menu item');
+        }
+    });
+</script>
+{% endblock %}

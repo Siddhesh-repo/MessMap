@@ -1,0 +1,43 @@
+/* MessMap Custom Logo Styles */
+:root {
+    --primary-orange: #FF7A4D;
+    --primary-green: #4CAF50;
+    --gradient-orange-green: linear-gradient(135deg, #FF7A4D 0%, #FFA726 50%, #66BB6A 100%);
+}
+
+.messmap-logo {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 50px;
+}
+
+.messmap-logo-text {
+    font-weight: 700;
+    background: linear-gradient(135deg, #FF7A4D 0%, #FFA726 50%, #66BB6A 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 1.5rem;
+}
+
+/* SVG Logo Colors */
+.logo-fork-knife {
+    fill: #FF7A4D;
+}
+
+.logo-location {
+    fill: #4CAF50;
+}
+
+.logo-gradient-stop-1 {
+    stop-color: #FF7A4D;
+}
+
+.logo-gradient-stop-2 {
+    stop-color: #FFA726;
+}
+
+.logo-gradient-stop-3 {
+    stop-color: #66BB6A;
+}

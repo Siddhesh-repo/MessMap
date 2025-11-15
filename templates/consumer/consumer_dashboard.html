@@ -1,0 +1,401 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - MessMap{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        padding: 1rem 0;
+    }
+    
+    .dashboard-header {
+        background: linear-gradient(135deg, #FF6B35 0%, #FFB84D 100%);
+        color: white;
+        padding: 1rem 1.2rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        box-shadow: 0 3px 15px rgba(255, 107, 53, 0.2);
+    }
+    
+    .dashboard-header h1 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin: 0 0 0.2rem 0;
+    }
+    
+    .dashboard-header p {
+        margin: 0;
+        opacity: 0.95;
+        font-size: 0.75rem;
+    }
+    
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.8rem;
+    }
+    
+    .section-header h2 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0;
+    }
+    
+    .current-meal-badge {
+        background: linear-gradient(135deg, #4CAF50 0%, #81C784 100%);
+        color: white;
+        padding: 0.4rem 0.8rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-weight: 600;
+        font-size: 0.75rem;
+        box-shadow: 0 2px 10px rgba(76, 175, 80, 0.2);
+    }
+    
+    .current-meal-badge i {
+        font-size: 0.85rem;
+    }
+    
+    /* Serving Now Section */
+    .serving-now-section {
+        margin-bottom: 1.5rem;
+    }
+    
+    .serving-card {
+        background: linear-gradient(135deg, rgba(76, 175, 80, 0.05) 0%, rgba(76, 175, 80, 0.1) 100%);
+        border: 2px solid #4CAF50;
+        border-radius: 10px;
+        padding: 0.8rem;
+        margin-bottom: 0.6rem;
+        transition: all 0.3s ease;
+    }
+    
+    .serving-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 3px 12px rgba(76, 175, 80, 0.15);
+    }
+    
+    .serving-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+    
+    .serving-card-header h4 {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0;
+    }
+    
+    .live-badge {
+        background: #4CAF50;
+        color: white;
+        padding: 0.25rem 0.6rem;
+        border-radius: 12px;
+        font-size: 0.65rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.2rem;
+    }
+    
+    .live-badge::before {
+        content: '';
+        width: 5px;
+        height: 5px;
+        background: white;
+        border-radius: 50%;
+        animation: pulse 1.5s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+    
+    .serving-card p {
+        color: var(--text-gray);
+        margin: 0.15rem 0;
+        font-size: 0.75rem;
+    }
+    
+    .item-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        margin-top: 0.5rem;
+    }
+    
+    .item-tag {
+        background: white;
+        padding: 0.2rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        border: 1px solid #E0E0E0;
+    }
+    
+    /* Mess Cards */
+    .mess-card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .mess-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .mess-card-image {
+        width: 100%;
+        height: 110px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #FF6B35 0%, #FFB84D 100%);
+    }
+    
+    .mess-card-body {
+        padding: 0.8rem;
+    }
+    
+    .mess-name {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.3rem;
+    }
+    
+    .mess-distance {
+        color: var(--primary-orange);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.2rem;
+        margin-bottom: 0.3rem;
+        font-size: 0.75rem;
+    }
+    
+    .mess-description {
+        color: var(--text-gray);
+        font-size: 0.75rem;
+        margin-bottom: 0.6rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.3;
+    }
+    
+    .mess-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 0.6rem;
+        border-top: 1px solid #F0F0F0;
+    }
+    
+    .status-badge {
+        padding: 0.25rem 0.6rem;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+    
+    .status-badge.open {
+        background: #E8F5E9;
+        color: #4CAF50;
+    }
+    
+    .status-badge.closed {
+        background: #FFEBEE;
+        color: #F44336;
+    }
+    
+    .timing {
+        color: var(--text-gray);
+        font-size: 0.7rem;
+    }
+    
+    .btn-view-menu {
+        background: var(--gradient-primary);
+        color: white;
+        border: none;
+        padding: 0.4rem 1rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin-top: 0.6rem;
+    }
+    
+    .btn-view-menu:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 3px 10px rgba(255, 107, 53, 0.25);
+        color: white;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 1.5rem;
+        background: var(--bg-light);
+        border-radius: 10px;
+    }
+    
+    .empty-state i {
+        font-size: 2.5rem;
+        color: #E0E0E0;
+        margin-bottom: 0.6rem;
+    }
+    
+    .empty-state h4 {
+        color: var(--text-dark);
+        margin-bottom: 0.3rem;
+        font-size: 0.9rem;
+    }
+    
+    .empty-state p {
+        color: var(--text-gray);
+        font-size: 0.8rem;
+    }
+    
+    .btn-outline-primary {
+        padding: 0.4rem 1rem;
+        font-size: 0.75rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="container">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header fade-in-up">
+            <h1><i class="fas fa-map-marker-alt"></i> Nearby Messes</h1>
+            <p>Discover delicious meals around you</p>
+        </div>
+        
+        <!-- Current Meal Info -->
+        <div class="current-meal-badge fade-in-up">
+            <i class="fas fa-clock"></i>
+            Currently Serving: <strong>{{ current_meal|title }}</strong>
+        </div>
+        
+        <!-- Serving Now Section -->
+        {% if serving_now %}
+        <div class="serving-now-section fade-in-up">
+            <div class="section-header">
+                <h2>🔥 Serving Now</h2>
+            </div>
+            
+            <div class="row">
+                {% for menu in serving_now %}
+                <div class="col-md-6 mb-2">
+                    <div class="serving-card">
+                        <div class="serving-card-header">
+                            <h4>{{ menu.mess.name }}</h4>
+                            <span class="live-badge">LIVE</span>
+                        </div>
+                        <p><i class="fas fa-map-marker-alt"></i> {{ menu.mess.location }}</p>
+                        <p><i class="fas fa-utensils"></i> {{ menu.get_meal_type_display }}</p>
+                        
+                        <div class="item-tags">
+                            {% for item in menu.items.all|slice:":4" %}
+                            <span class="item-tag">{{ item.name }}</span>
+                            {% endfor %}
+                        </div>
+                        
+                        <a href="{% url 'mess_detail' menu.mess.id %}" class="btn btn-view-menu">
+                            <i class="fas fa-eye"></i> View Details
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- All Nearby Messes -->
+        <div class="section-header fade-in-up">
+            <h2>All Nearby Messes</h2>
+            <a href="{% url 'search_food' %}" class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-search"></i> Search
+            </a>
+        </div>
+        
+        <div class="row fade-in-up">
+            {% for mess_info in mess_list %}
+            <div class="col-md-4 col-lg-3 mb-2">
+                <div class="mess-card">
+                    {% if mess_info.mess.image %}
+                    <img src="{{ mess_info.mess.image.url }}" class="mess-card-image" alt="{{ mess_info.mess.name }}">
+                    {% else %}
+                    <div class="mess-card-image d-flex align-items-center justify-content-center">
+                        <i class="fas fa-utensils fa-2x text-white"></i>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mess-card-body">
+                        <h3 class="mess-name">{{ mess_info.mess.name }}</h3>
+                        <div class="mess-distance">
+                            <i class="fas fa-location-arrow"></i>
+                            {{ mess_info.distance }} km
+                        </div>
+                        <p class="mess-description">{{ mess_info.mess.description }}</p>
+                        
+                        <div class="mess-card-footer">
+                            <span class="status-badge {% if mess_info.mess.is_open_now %}open{% else %}closed{% endif %}">
+                                {% if mess_info.mess.is_open_now %}Open{% else %}Closed{% endif %}
+                            </span>
+                            <span class="timing">
+                                <i class="fas fa-clock"></i>
+                                {{ mess_info.mess.opening_time|time:"g:i A" }}
+                            </span>
+                        </div>
+                        
+                        <a href="{% url 'mess_detail' mess_info.mess.id %}" class="btn btn-view-menu">
+                            <i class="fas fa-eye"></i> View Menu
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-state">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <h4>No Messes Found</h4>
+                    <p>We couldn't find any messes nearby</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            const url = new URL(window.location.href);
+            url.searchParams.set('lat', lat);
+            url.searchParams.set('lon', lon);
+            if (!window.location.search.includes('lat')) {
+                window.location.href = url.toString();
+            }
+        });
+    }
+</script>
+{% endblock %}
